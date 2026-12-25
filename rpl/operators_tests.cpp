@@ -109,7 +109,7 @@ TEST_CASE("basic operators tests", "[rpl::operators]") {
 		auto copyCount = std::make_shared<int>(0);
 		auto moveCount = std::make_shared<int>(0);
 		{
-			auto testing = complete<InvokeCounter>() | type_erased();
+			auto testing = complete<InvokeCounter>() | type_erased;
 			for (auto i = 0; i != 5; ++i) {
 				InvokeCounter counter(copyCount, moveCount);
 				testing = std::move(testing)
