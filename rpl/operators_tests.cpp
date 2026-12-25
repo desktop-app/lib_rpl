@@ -273,6 +273,34 @@ TEST_CASE("basic operators tests", "[rpl::operators]") {
 		REQUIRE(*sum == "1 2 3 4 5 6 done 1 2 3 4 5 6 ");
 	}
 
+	SECTION("flatten_latest restarted from its value test") {
+		auto got = 0;
+		auto started = 0;
+		rpl::lifetime lifetime;
+		const auto refresh = [&](const auto &self) -> void {
+			lifetime.destroy();
+			single(1)
+				| then(single(2))
+				| map([&](int value) {
+					return make_producer<int>([&, value](
+							const auto &consumer) {
+						++started;
+						consumer.put_next_copy(value);
+						return rpl::lifetime();
+					});
+				})
+				| flatten_latest()
+				| on_next([&](int value) {
+					if (++got == 1) {
+						self(self);
+					}
+				}, lifetime);
+		};
+		refresh(refresh);
+		REQUIRE(got == 3);
+		REQUIRE(started == 3);
+	}
+
 	SECTION("combine vector test") {
 		auto sum = std::make_shared<std::string>("");
 		{

@@ -26,8 +26,10 @@ public:
 			initial = std::move(initial)
 		](const auto &consumer) mutable {
 			auto state = consumer.template make_state<State>();
-			return std::move(initial).start(
-			[consumer, state](producer<Value, Error> &&inner) {
+			auto initial_consumer = make_consumer<
+				producer<Value, Error, Generator>,
+				Error
+			>([consumer, state](producer<Value, Error> &&inner) {
 				state->finished = false;
 				state->alive = lifetime();
 				std::move(inner).start(
@@ -51,6 +53,8 @@ public:
 					state->finished = true;
 				}
 			});
+			consumer.add_lifetime(initial_consumer.terminator());
+			return std::move(initial).start_existing(initial_consumer);
 		});
 	}
 
