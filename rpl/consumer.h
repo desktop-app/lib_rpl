@@ -18,6 +18,12 @@
 #define RPL_CONSUMER_TYPE_ERASED_ALWAYS
 #endif // _DEBUG || COMPILER_GCC
 
+#ifdef COMPILER_MSVC
+#define RPL_NO_UNIQUE_ADDRESS [[msvc::no_unique_address]]
+#else
+#define RPL_NO_UNIQUE_ADDRESS [[no_unique_address]]
+#endif
+
 namespace rpl {
 namespace details {
 
@@ -92,8 +98,8 @@ public:
 
 private:
 	OnNext _next;
-	OnError _error;
-	OnDone _done;
+	RPL_NO_UNIQUE_ADDRESS OnError _error;
+	RPL_NO_UNIQUE_ADDRESS OnDone _done;
 
 };
 
