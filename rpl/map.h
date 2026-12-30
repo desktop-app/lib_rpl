@@ -43,7 +43,7 @@ public:
 
 private:
 	consumer<NewValue, Error, Handlers> _consumer;
-	Transform _transform;
+	RPL_NO_UNIQUE_ADDRESS Transform _transform;
 
 };
 
@@ -150,7 +150,7 @@ public:
 
 private:
 	consumer<Value, NewError, Handlers> _consumer;
-	Transform _transform;
+	RPL_NO_UNIQUE_ADDRESS Transform _transform;
 
 };
 
